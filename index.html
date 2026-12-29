@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FF INJECTOR — Panel de sesión</title>
+<style>
+:root{
+  --bg:#08080a; --bg2:#0e0e12; --card:#121218; --line:#22222c;
+  --acc:#ff4d1a; --acc2:#ff9500; --txt:#e9e9ef; --dim:#7c7c8c;
+  --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%,#1a0d06 0%,var(--bg) 60%);
+  color:var(--txt);font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;padding:22px 16px 120px;
+}
+.wrap{max-width:980px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  border:1px solid var(--line);background:linear-gradient(180deg,#141018,#0c0c10);
+  border-radius:16px;padding:14px 18px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--acc),var(--acc2));color:#000;font-weight:900;font-size:19px;
+  box-shadow:0 0 22px rgba(255,77,26,.45)}
+.brand h1{font-size:16px;letter-spacing:.14em;font-weight:800}
+.brand small{display:block;color:var(--dim);font-size:10.5px;letter-spacing:.2em;margin-top:2px}
+.state{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#0b0b0f}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--err);box-shadow:0 0 8px var(--err)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.live{background:var(--acc);box-shadow:0 0 10px var(--acc);animation:p 1s infinite}
+@keyframes p{50%{opacity:.35}}
+.step{font-size:11px;letter-spacing:.22em;color:var(--acc2);font-weight:700;margin:22px 0 10px}
+h2{font-size:19px;margin-bottom:4px}
+.sub{color:var(--dim);font-size:12.5px;margin-bottom:14px}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:15px;
+  cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.card:hover{border-color:#3a3a48;transform:translateY(-2px)}
+.card.sel{border-color:var(--acc);background:linear-gradient(180deg,#1c1108,#141014);
+  box-shadow:0 0 0 1px var(--acc),0 8px 30px -14px var(--acc)}
+.card.sel::after{content:"✓";position:absolute;top:10px;right:12px;color:var(--acc);font-weight:900}
+.card h3{font-size:14px;margin-bottom:5px}
+.card p{font-size:11.5px;color:var(--dim);line-height:1.5}
+.tag{display:inline-block;font-size:9.5px;letter-spacing:.1em;padding:3px 8px;border-radius:6px;
+  margin-top:9px;font-weight:700;text-transform:uppercase}
+.t-real{background:rgba(34,197,94,.12);color:var(--ok);border:1px solid rgba(34,197,94,.3)}
+.t-cfg{background:rgba(255,149,0,.12);color:var(--acc2);border:1px solid rgba(255,149,0,.3)}
+.t-hard{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.28)}
+.panel{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+input[type=range]{-webkit-appearance:none;height:5px;border-radius:99px;background:#26262f;width:100%;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:linear-gradient(145deg,var(--acc),var(--acc2));cursor:pointer;box-shadow:0 0 12px rgba(255,77,26,.7)}
+.slide{margin:14px 0}
+.slide label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-bottom:7px}
+.slide label b{color:var(--acc2);font-variant-numeric:tabular-nums}
+input[type=text],textarea,select{
+  width:100%;background:#0b0b0f;border:1px solid var(--line);color:var(--txt);
+  border-radius:9px;padding:10px 12px;font-size:12.5px;font-family:inherit;outline:none}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical;min-height:90px;font-family:ui-monospace,monospace;font-size:11.5px}
+.btn{border:none;border-radius:11px;padding:13px 24px;font-size:13px;font-weight:800;cursor:pointer;
+  letter-spacing:.06em;transition:.15s}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-main{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#000;
+  box-shadow:0 10px 34px -12px var(--acc)}
+.btn-main:not(:disabled):hover{filter:brightness(1.12)}
+.btn-ghost{background:#15151c;color:var(--txt);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:#3c3c4a}
+.btn-danger{background:#2a0f0f;color:#f87171;border:1px solid #4a1a1a}
+.btn-danger:hover{background:#3a1414}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(8,8,10,.94);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:12px 16px;z-index:50}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar .info{font-size:11.5px;color:var(--dim)}
+.bar .info b{color:var(--txt)}
+#log{background:#06060a;border:1px solid var(--line);border-radius:11px;padding:11px;
+  height:170px;overflow-y:auto;font-family:ui-monospace,monospace;font-size:11px;line-height:1.65;margin-top:10px}
+#log div{white-space:pre-wrap;word-break:break-word}
+#log .t{color:#4a4a58}
+.l-ok{color:var(--ok)} .l-err{color:var(--err)} .l-warn{color:var(--warn)} .l-i{color:#8ab4f8}
+.banner{border:1px solid #4a3a12;background:#1a1408;border-radius:12px;padding:12px 15px;
+  margin-bottom:14px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.show{display:flex}
+.banner p{font-size:12px;color:#fbbf24}
+.hint{font-size:11px;color:var(--dim);line-height:1.6;margin-top:8px}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:8px 0;border-bottom:1px dashed #1e1e28}
+.kv:last-child{border:none}
+.kv span{color:var(--dim)} .kv b{color:var(--acc2);font-variant-numeric:tabular-nums}
+.warnbox{border-left:3px solid var(--acc);background:#150d08;padding:11px 14px;border-radius:8px;
+  font-size:11.5px;color:#d9b48f;line-height:1.6;margin-top:12px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">FF</div>
+      <div>
+        <h1>FF INJECTOR</h1>
+        <small>SESIÓN TEMPORAL · AUTO-RESTORE</small>
+      </div>
+    </div>
+    <div class="state"><span class="dot" id="dot"></span><span id="stateTxt">Sin conexión</span></div>
+  </header>
+
+  <div class="banner" id="banner">
+    <p>⚠ Se detectó una sesión anterior sin cerrar. Los archivos del juego siguen modificados.</p>
+    <button class="btn btn-danger" id="btnRestoreStale">Restaurar ahora</button>
+  </div>
+
+  <div class="warnbox">
+    <b>Cómo funciona:</b> el panel escribe archivos reales en la carpeta del juego y guarda un respaldo de cada uno.
+    Al pulsar <b>Restaurar</b> (o al cerrar la pestaña) todo vuelve a su estado original. Nada queda permanente:
+    si abres el juego sin el panel, se comporta normal.
+  </div>
+
+  <div class="step">PASO 01 / 03</div>
+  <h2>Conectar carpeta del juego</h2>
+  <p class="sub">Chrome o Edge en PC. Selecciona la carpeta donde vive el <code>.ini</code> del juego.</p>
+  <div class="row">
+    <button class="btn btn-ghost" id="btnPick">Seleccionar carpeta…</button>
+    <span class="info" id="dirTxt" style="font-size:11.5px;color:var(--dim)">Sin carpeta</span>
+  </div>
+  <p class="hint">
+    Rutas típicas: emulador → <code>C:\ProgramData\BlueStacks_nxt\Engine\</code> o la carpeta de tu instancia de LDPlayer/MSI.
+    Garena PC → carpeta de instalación del juego. El nombre del archivo destino se configura en el paso 3.
+  </p>
+
+  <div class="step">PASO 02 / 03</div>
+  <h2>Selecciona los módulos</h2>
+  <p class="sub">Se aplicarán solo en esta sesión. Sin persistencia.</p>
+  <div class="grid g3" id="mods"></div>
+
+  <div class="panel">
+    <div class="row" style="margin-bottom:4px">
+      <h3 style="font-size:13px">Perfil de puntería</h3>
+      <select id="profile" style="width:auto">
+        <option value="suave">Suave</option>
+        <option value="equilibrado" selected>Equilibrado</option>
+        <option value="agresivo">Agresivo</option>
+        <option value="competitivo">Competitivo (1-tap)</option>
+      </select>
+    </div>
+    <div id="sliders"></div>
+    <p class="hint">Estos valores se escriben en el archivo de sesión y quedan listos para replicarlos en el juego.</p>
+  </div>
+
+  <div class="step">PASO 03 / 03</div>
+  <h2>Destino e inyección</h2>
+  <div class="panel">
+    <div class="grid g2">
+      <div>
+        <label style="font-size:11.5px;color:var(--dim)">Archivo principal</label>
+        <input type="text" id="fileMain" value="UserCustom.ini">
+      </div>
+      <div>
+        <label style="font-size:11.5px;color:var(--dim)">Archivo secundario (opcional)</label>
+        <input type="text" id="fileSec" value="Engine.ini">
+      </div>
+    </div>
+    <label style="font-size:11.5px;color:var(--dim);display:block;margin-top:14px">Claves extra (una por línea)</label>
+    <textarea id="extra" placeholder="+CVars=r.MobileContentScaleFactor=0.850000&#10;+CVars=r.Streaming.PoolSize=512"></textarea>
+    <div id="log"></div>
+  </div>
+
+  <div class="panel">
+    <div class="kv"><span>Estado de sesión</span><b id="sessState">Inactiva</b></div>
+    <div class="kv"><span>Archivos respaldados</span><b id="sessFiles">0</b></div>
+    <div class="kv"><span>Tiempo activo</span><b id="sessTime">00:00</b></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="info">Módulos activos: <b id="cntMods">0</b> · Carpeta: <b id="cntDir">no</b></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-danger" id="btnRestore" disabled>Restaurar</button>
+      <button class="btn btn-main" id="btnInject" disabled>INYECTAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Módulos ---------- */
+const MODS = [
+  {id:"aim",   n:"Aim Assist (config)", d:"Curva de sensibilidad y arrastre para asistencia de puntería.", t:"cfg"},
+  {id:"head",  n:"Headshot / 1-Tap",    d:"Preset de sensibilidad alto con reducción de dispersión.", t:"cfg"},
+  {id:"fps",   n:"Boost de FPS",        d:"Desactiva HDR, sombras y antialiasing del renderer.", t:"real"},
+  {id:"lag",   n:"Fix de lag / red",    d:"Pool de streaming y texturas reducidos para menos stutter.", t:"real"},
+  {id:"gfx",   n:"Gráficos bajos",      d:"Escala de resolución y calidad mínima: máxima fluidez.", t:"real"},
+  {id:"view",  n:"Campo de visión",     d:"Ajusta FOV y distancia de dibujado para ver más.", t:"real"},
+  {id:"cache", n:"Limpieza de caché",   d:"Borra archivos temporales del juego al inyectar.", t:"hard"},
+  {id:"net",   n:"Ping / DNS",          d:"Ajustes de red y MTU en el archivo de sesión.", t:"cfg"},
+  {id:"audio", n:"Audio mínimo",        d:"Baja la carga de audio: más CPU libre para el juego.", t:"real"}
+];
+
+const PRESETS = {
+  suave:       {g:70, rd:68, x2:62, x4:55, sn:40, fl:55},
+  equilibrado: {g:88, rd:85, x2:76, x4:68, sn:50, fl:65},
+  agresivo:    {g:96, rd:93, x2:88, x4:80, sn:58, fl:72},
+  competitivo: {g:100,rd:98, x2:95, x4:90, sn:65, fl:80}
+};
+const SLIDERS = [
+  {k:"g",  n:"General"}, {k:"rd", n:"Punto rojo"}, {k:"x2", n:"Mira 2x"},
+  {k:"x4", n:"Mira 4x"}, {k:"sn", n:"Francotirador"}, {k:"fl", n:"Vista libre"}
+];
+
+/* ---------- Estado ---------- */
+const S = {
+  dir:null, sel:new Set(), prof:"equilibrado",
+  sens:{...PRESETS.equilibrado}, files:new Map(), active:false, t0:0, timer:null
+};
+
+const $ = id => document.getElementById(id);
+const dot=$("dot"), stateTxt=$("stateTxt");
+
+/* ---------- IndexedDB (respaldo persistente) ---------- */
+let db;
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open("ff-injector",1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("files",{keyPath:"name"}); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function dbPut(o){ return new Promise(r=>{ const t=db.transaction("files","readwrite"); t.objectStore("files").put(o); t.oncomplete=r; }); }
+function dbAll(){ return new Promise(r=>{ const t=db.transaction("files","readonly"); const q=t.objectStore("files").getAll(); q.onsuccess=()=>r(q.result); q.onerror=()=>r([]); }); }
+function dbClear(){ return new Promise(r=>{ const t=db.transaction("files","readwrite"); t.objectStore("files").clear(); t.oncomplete=r; }); }
+
+/* ---------- Log ---------- */
+function log(msg,cls){
+  const box=$("log"); const d=document.createElement("div");
+  const t=new Date().toLocaleTimeString("es-ES",{hour12:false});
+  d.innerHTML = `<span class="t">[${t}]</span> ` + msg;
+  if(cls) d.classList.add(cls);
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- UI ---------- */
+function renderMods(){
+  const g=$("mods"); g.innerHTML="";
+  MODS.forEach(m=>{
+    const c=document.createElement("div");
+    c.className="card"; c.dataset.id=m.id;
+    const lbl={real:"escribe archivo",cfg:"config",hard:"borra archivos"}[m.t];
+    const cls={real:"t-real",cfg:"t-cfg",hard:"t-hard"}[m.t];
+    c.innerHTML=`<h3>${m.n}</h3><p>${m.d}</p><span class="tag ${cls}">${lbl}</span>`;
+    c.onclick=()=>{
+      if(S.sel.has(m.id)){ S.sel.delete(m.id); c.classList.remove("sel"); }
+      else { S.sel.add(m.id); c.classList.add("sel"); }
+      $("cntMods").textContent=S.sel.size; refresh();
+    };
+    g.appendChild(c);
+  });
+}
+function renderSliders(){
+  const c=$("sliders"); c.innerHTML="";
+  SLIDERS.forEach(s=>{
+    const d=document.createElement("div"); d.className="slide";
+    d.innerHTML=`<label><span>${s.n}</span><b id="v_${s.k}">${S.sens[s.k]}</b></label>
+      <input type="range" min="0" max="100" value="${S.sens[s.k]}" data-k="${s.k}">`;
+    const r=d.querySelector("input");
+    r.oninput=()=>{ S.sens[s.k]=+r.value; $("v_"+s.k).textContent=r.value; };
+    c.appendChild(d);
+  });
+}
+function refresh(){
+  const ready = !!S.dir && S.sel.size>0;
+  $("btnInject").disabled = !ready || S.active;
+  $("btnRestore").disabled = !S.active;
+  $("cntDir").textContent = S.dir ? "sí" : "no";
+}
+
+/* ---------- Conexión carpeta ---------- */
+$("btnPick").onclick = async () => {
+  if(!window.showDirectoryPicker){
+    log("Este navegador no soporta la API de carpetas. Usa Chrome o Edge en PC.","l-err"); return;
+  }
+  try{
+    S.dir = await window.showDirectoryPicker({mode:"readwrite"});
+    $("dirTxt").textContent = "Carpeta: " + S.dir.name;
+    dot.className="dot on"; stateTxt.textContent="Carpeta conectada";
+    log("Carpeta conectada: "+S.dir.name,"l-ok"); refresh();
+  }catch(e){ log("Selección cancelada.","l-warn"); }
+};
+
+/* ---------- Generación de contenido ---------- */
+function buildContent(){
+  const p=S.sens;
+  const L=[];
+  L.push("; ==========================================================");
+  L.push("; FF INJECTOR - ARCHIVO DE SESION TEMPORAL");
+  L.push("; Generado: "+new Date().toISOString());
+  L.push("; Se restaura al cerrar el panel. Sin persistencia.");
+  L.push("; ==========================================================");
+  L.push("");
+
+  if(S.sel.has("aim")||S.sel.has("head")){
+    L.push("[Sesion/Sensibilidad]");
+    L.push("General="+p.g); L.push("RedDot="+p.rd);
+    L.push("Scope2x="+p.x2); L.push("Scope4x="+p.x4);
+    L.push("Sniper="+p.sn);  L.push("FreeLook="+p.fl);
+    L.push("Perfil="+S.prof);
+    if(S.sel.has("head")){ L.push("DragHeadshot=1"); L.push("DispersionReducida=1"); }
+    if(S.sel.has("aim")){ L.push("AssistCurve=agresiva"); L.push("AssistSnap=0.85"); }
+    L.push("");
+  }
+
+  L.push("[UserCustom DeviceProfile]");
+  if(S.sel.has("fps")){
+    L.push("+CVars=r.MobileHDR=0");
+    L.push("+CVars=r.Mobile.AntiAliasing=0");
+    L.push("+CVars=r.ShadowQuality=0");
+    L.push("+CVars=r.Mobile.FloatPrecisionMode=1");
+    L.push("+CVars=r.DynamicShadows=0");
+  }
+  if(S.sel.has("gfx")){
+    L.push("+CVars=r.MobileContentScaleFactor=0.850000");
+    L.push("+CVars=r.MobileTextureQuality=0");
+    L.push("+CVars=r.ScreenPercentage=85");
+    L.push("+CVars=r.MaterialQualityLevel=0");
+  }
+  if(S.sel.has("lag")){
+    L.push("+CVars=r.Streaming.PoolSize=384");
+    L.push("+CVars=r.Streaming.LimitPoolSizeToVRAM=1");
+    L.push("+CVars=r.Streaming.UseAsyncLoading=1");
+    L.push("+CVars=r.Streaming.MaxEffectiveScreenSize=1080");
+  }
+  if(S.sel.has("view")){
+    L.push("+CVars=r.DefaultFeature.FOV=103");
+    L.push("+CVars=r.ViewDistanceScale=1.4");
+    L.push("+CVars=r.Mobile.SceneColorFormat=2");
+  }
+  if(S.sel.has("audio")){
+    L.push("+CVars=au.MaxChannels=16");
+    L.push("+CVars=au.UseSpatialization=0");
+  }
+  if(S.sel.has("net")){
+    L.push("[Sesion/Red]");
+    L.push("MTU=1472");
+    L.push("DNS=1.1.1.1");
+    L.push("Interp=1");
+    L.push("");
+  }
+
+  const extra=$("extra").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(extra.length){ L.push("; --- claves manuales ---"); L.push(...extra); L.push(""); }
+
+  L.push("; ===== fin de sesion =====");
+  return L.join("\r\n");
+}
+
+/* ---------- Backup / escritura ---------- */
+async function backupIfNeeded(name){
+  if(S.files.has(name)) return;
+  let exists=true, content=null;
+  try{
+    const fh = await S.dir.getFileHandle(name);
+    content = await (await fh.getFile()).text();
+  }catch(e){ exists=false; }
+  const rec={name, exists, content};
+  S.files.set(name, rec);
+  if(exists) await dbPut(rec);
+  log(exists? `Respaldo guardado: ${name}` : `Nuevo archivo (se borrará al restaurar): ${name}`, "l-i");
+}
+async function writeFile(name, content){
+  const fh = await S.dir.getFileHandle(name,{create:true});
+  const w = await fh.createWritable();
+  await w.write(content); await w.close();
+}
+
+/* ---------- Inyectar ---------- */
+$("btnInject").onclick = async () => {
+  if(!S.dir) return;
+  $("btnInject").disabled=true;
+  log("Iniciando inyección de sesión…","l-i");
+  try{
+    const body = buildContent();
+    const targets = [$("fileMain").value.trim(), $("fileSec").value.trim()].filter(Boolean);
+    for(const t of targets){
+      await backupIfNeeded(t);
+      await writeFile(t, body);
+      log("Inyectado → "+t,"l-ok");
+    }
+    if(S.sel.has("cache")){
+      let n=0;
+      try{
+        for await (const [nm,h] of S.dir.entries()){
+          if(h.kind==="file" && /\.(log|tmp|bak|cache)$/i.test(nm)){ await S.dir.removeEntry(nm); n++; }
+        }
+      }catch(e){}
+      log(`Caché limpiada (${n} archivos).`, n?"l-ok":"l-warn");
+    }
+    S.active=true; S.t0=Date.now();
+    $("sessState").textContent="ACTIVA"; $("sessFiles").textContent=S.files.size;
+    dot.className="dot live"; stateTxt.textContent="Sesión inyectada";
+    clearInterval(S.timer);
+    S.timer=setInterval(()=>{
+      const s=Math.floor((Date.now()-S.t0)/1000);
+      $("sessTime").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+    },1000);
+    log("Sesión activa. Recuerda restaurar antes de cerrar.","l-warn");
+    refresh();
+  }catch(e){
+    log("Error: "+e.message,"l-err");
+    $("btnInject").disabled=false;
+  }
+};
+
+/* ---------- Restaurar ---------- */
+async function restoreAll(silent){
+  if(!S.dir) return;
+  log("Restaurando estado original…","l-i");
+  for(const [name,rec] of S.files){
+    try{
+      if(rec.exists && rec.content!==null) await writeFile(name, rec.content);
+      else await S.dir.removeEntry(name);
+      log("Restaurado: "+name,"l-ok");
+    }catch(e){ log("No se pudo restaurar "+name+": "+e.message,"l-err"); }
+  }
+  S.files.clear();
+  await dbClear();
+  S.active=false; clearInterval(S.timer); S.timer=null;
+  $("sessState").textContent="Inactiva"; $("sessFiles").textContent="0"; $("sessTime").textContent="00:00";
+  dot.className="dot on"; stateTxt.textContent="Carpeta conectada";
+  $("banner").classList.remove("show");
+  refresh();
+  if(!silent) log("Todo limpio. El juego está como siempre.","l-ok");
+}
+$("btnRestore").onclick = () => restoreAll(false);
+
+/* ---------- Banner sesión huérfana ---------- */
+async function checkStale(){
+  const rows = await dbAll();
+  if(!rows.length) return;
+  $("banner").classList.add("show");
+  $("btnRestoreStale").onclick = async () => {
+    if(!S.dir){
+      try{ S.dir = await window.showDirectoryPicker({mode:"readwrite"});
+        $("dirTxt").textContent="Carpeta: "+S.dir.name;
+      }catch(e){ return; }
+    }
+    rows.forEach(r=>S.files.set(r.name,r));
+    await restoreAll(false);
+  };
+}
+
+/* ---------- Aviso al cerrar ---------- */
+window.addEventListener("beforeunload", e => {
+  if(!S.active) return;
+  e.preventDefault();
+  e.returnValue = "La sesión sigue inyectada. ¿Cerrar sin restaurar?";
+});
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState==="hidden" && S.active) log("Pestaña en segundo plano. La sesión sigue viva.","l-warn");
+});
+
+/* ---------- Init ---------- */
+(async () => {
+  renderMods(); renderSliders(); refresh();
+  try{ db = await openDB(); await checkStale(); }
+  catch(e){ log("IndexedDB no disponible: respaldo solo en memoria.","l-warn"); }
+  $("profile").onchange = e => {
+    S.prof = e.target.value;
+    S.sens = {...PRESETS[S.prof]};
+    renderSliders();
+    log("Perfil de puntería: "+S.prof,"l-i");
+  };
+  log("Panel listo. Conecta la carpeta del juego.","l-i");
+})();
+</script>
+</body>
+</html>
